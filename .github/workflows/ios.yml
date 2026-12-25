@@ -6,8 +6,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: ${{ !inputs.artifact_run && (github.ref == 'refs/heads/without-animated-art' || github.event_name == 'workflow_dispatch') && github.event.deleted != true }}
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    if: ${{ !inputs.artifact_run && (github.ref == 'refs/heads/without-animated-art' || startsWith(github.ref, 'refs/heads/personal-build/') || github.event_name == 'workflow_dispatch') && github.event.deleted != true }}
+    runs-on: ${{ inputs.runner || (startsWith(github.ref, 'refs/heads/personal-build/') && 'macos-15' || 'macos-15-intel') }}
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -174,7 +174,7 @@ jobs:
   publish:
     # Development IPA publication depends on the device build. Simulator checks
     # report independently and must not hold a completed IPA until timeout.
-    if: ${{ !cancelled() && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.artifact_run != '')) }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/without-animated-art' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.artifact_run != '')) }}
     needs:
     - build
     runs-on: ubuntu-latest
