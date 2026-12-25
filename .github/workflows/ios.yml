@@ -7,7 +7,7 @@ concurrency:
 jobs:
   build:
     if: ${{ !inputs.artifact_run && (github.ref == 'refs/heads/without-animated-art' || startsWith(github.ref, 'refs/heads/personal-build/') || github.event_name == 'workflow_dispatch') && github.event.deleted != true }}
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || (startsWith(github.ref, 'refs/heads/personal-build/') && 'macos-15' || 'macos-15-intel') }}
     timeout-minutes: 30
     env:
       HOMEBREW_NO_AUTO_UPDATE: '1'
