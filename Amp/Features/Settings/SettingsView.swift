@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
-enum SettingsPageRoute: String, Hashable { case appearance, appIcon, language, visualizer, playback, audio, library, metadata, about, playerBackground, imageCredits, player, widgets, updates }
+enum SettingsPageRoute: String, Hashable { case appearance, appIcon, language, visualizer, playback, audio, library, metadata, about, playerBackground, imageCredits, player, widgets, updates, lastFM }
 
 struct SettingsDestinationView: View {
     let page: SettingsPageRoute
@@ -23,6 +23,7 @@ struct SettingsDestinationView: View {
             case .about: AboutSettingsView()
             case .playerBackground: PlayerBackgroundSettingsView()
             case .imageCredits: ImageCreditsView()
+            case .lastFM: LastFMSettingsView()
             }
         }.modifier(ToolPageAppearance())
     }
@@ -101,7 +102,8 @@ struct SettingsView: View {
         .init(title: "Updates", subtitle: "Installed version and available releases", icon: "arrow.down.circle", page: .updates, keywords: "version update release versión actualización ipa"),
         .init(title: "Help, privacy & about", subtitle: "Guide, privacy, version and source code", icon: "info.circle", page: .about, keywords: "privacy help guide credits about privacidad ayuda guía créditos"),
         .init(title: "Metadata & Artwork", subtitle: "Tags, cover art and online sources", icon: "number", page: .metadata, keywords: "tags artwork fetcher metadata etiquetas metadatos portadas proveedores"),
-        .init(title: "Visualizer", subtitle: "Style and feel of the Now Playing visualizer", icon: "waveform", page: .visualizer, keywords: "visualizer spectrum motion sensitivity smoothing visualizador espectro movimiento sensibilidad suavizado")
+        .init(title: "Visualizer", subtitle: "Style and feel of the Now Playing visualizer", icon: "waveform", page: .visualizer, keywords: "visualizer spectrum motion sensitivity smoothing visualizador espectro movimiento sensibilidad suavizado"),
+        .init(title: "Last.fm", subtitle: "Connect your account and scrobble music", icon: "waveform.path", page: .lastFM, keywords: "lastfm last.fm scrobble scrobbling listening history music stats")
     ]
 
     private var groups: some View {
@@ -130,6 +132,8 @@ struct SettingsView: View {
                 SettingsLink(L("Updates"), subtitle: AppBuildVersion.version(in: Bundle.main.infoDictionary ?? [:]), icon: "arrow.down.circle", page: .updates)
                 Divider().padding(.leading, 72)
                 SettingsLink(L("Help, privacy & about"), subtitle: L("Guide, privacy, version and source code"), icon: "info.circle.fill", page: .about)
+                Divider().padding(.leading, 72)
+                SettingsLink("Last.fm", subtitle: "Connect your account and scrobble music", icon: "waveform.path", page: .lastFM)
             }
         }
     }
