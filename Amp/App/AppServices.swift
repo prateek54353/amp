@@ -29,6 +29,7 @@ final class AppServices {
     let artwork: ArtworkFetcherStore
     let waveforms: WaveformStore
     let animatedArtwork: AnimatedArtworkStore
+    let lastFM: LastFMScrobbler
 
     private init(database suppliedDatabase: LibraryDatabase? = nil) {
         do {
@@ -45,7 +46,8 @@ final class AppServices {
         settings = AppSettings()
         transitions = TransitionSettingsStore()
         animatedArtwork = AnimatedArtworkStore()
-        player = PlayerController(database: database, transitions: transitions, settings: settings, animatedArtworkStore: animatedArtwork)
+        lastFM = LastFMScrobbler()
+        player = PlayerController(database: database, transitions: transitions, settings: settings, animatedArtworkStore: animatedArtwork, lastFM: lastFM)
         let libraryRef = library
         player.continuousContinuation = { current, existingIds, shuffled in
             ContinuousPlayback.remaining(after: current, in: libraryRef.songs, facts: libraryRef.browseFacts,
