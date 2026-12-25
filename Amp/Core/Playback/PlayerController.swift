@@ -72,6 +72,7 @@ final class PlayerController {
     @ObservationIgnored private var headphonePolicy = HeadphoneRoutePolicy()
     @ObservationIgnored private let settings: AppSettings?
     @ObservationIgnored private let animatedArtworkStore: AnimatedArtworkStore?
+    @ObservationIgnored private let lastFM: LastFMScrobbler?
     @ObservationIgnored private var animatedArtwork: AnimatedArtwork?
     @ObservationIgnored private var animatedArtworkSongId: Int64?
     @ObservationIgnored private var animatedArtworkTask: Task<Void, Never>?
@@ -167,12 +168,13 @@ final class PlayerController {
     /// The next track is queued gaplessly once this little of the current one remains.
     private static let gaplessLeadMs: Int64 = 8_000
 
-    init(database: LibraryDatabase, transitions: TransitionSettingsStore, settings: AppSettings? = nil, animatedArtworkStore: AnimatedArtworkStore? = nil, persistence: JSONStore<PersistedPlaybackState>? = nil) {
+    init(database: LibraryDatabase, transitions: TransitionSettingsStore, settings: AppSettings? = nil, animatedArtworkStore: AnimatedArtworkStore? = nil, lastFM: LastFMScrobbler? = nil, persistence: JSONStore<PersistedPlaybackState>? = nil) {
         self.persistence = persistence ?? JSONStore<PersistedPlaybackState>(name: "playback.json", debounce: .milliseconds(250))
         self.database = database
         self.transitions = transitions
         self.settings = settings
         self.animatedArtworkStore = animatedArtworkStore
+        self.lastFM = lastFM
         if settings?.bitPerfectMode == true {
             engine.setBitPerfect(true)
         }
@@ -716,6 +718,7 @@ final class PlayerController {
         warmAdjacentFiles()
         let song = state.currentSong
         listening.onItemChanged(song?.id, durationMs: song?.durationMs ?? 0, isPlaying: state.isPlaying)
+        lastFM?.currentEntryChanged(song, isPlaying: state.isPlaying, sameEntryRepeated: sameEntryRepeated)
         if history.onItemBecameCurrent(song, isPlaying: state.isPlaying) { state.history = history.entries }
         abLoop.onEntryChanged(sameEntryRepeated: sameEntryRepeated)
         if let song, state.isPlaying { recordAlbumPlayed(song.id) }
@@ -728,6 +731,7 @@ final class PlayerController {
         let wasPlaying = state.isPlaying
         state.status = state.queue.isEmpty ? .idle : (playing ? .playing : .paused)
         listening.onPlayingChanged(playing, durationMs: state.durationMs)
+        lastFM?.playbackChanged(isPlaying: playing)
         if playing {
             if history.onPlaybackStarted() { state.history = history.entries }
             if !wasPlaying, let song = state.currentSong { recordAlbumPlayed(song.id) }
@@ -801,6 +805,7 @@ final class PlayerController {
         if ticks % Self.publishEvery == 0 {
             refreshPosition(publishState: false)
             listening.onProgress(durationMs: state.durationMs)
+            lastFM?.playbackProgress()
         }
         if ticks % Self.persistEvery == 0 { persistState() }
         if ticks % Self.checkpointEvery == 0 { listening.checkpoint() }
