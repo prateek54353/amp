@@ -1297,6 +1297,18 @@ final class PlayerController {
         MPNowPlayingInfoCenter.default().playbackState = state.isPlaying ? .playing : .paused
     }
 
+    func setAnimatedArtworkEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: "player.animatedArtworkEnabled")
+        animatedArtworkTask?.cancel()
+        animatedArtworkTask = nil
+        animatedArtworkSongId = nil
+        animatedArtwork = nil
+        if let song = state.currentSong, enabled {
+            updateAnimatedArtwork(for: song)
+        }
+        updateNowPlaying()
+    }
+
     private func updateAnimatedArtwork(for song: Song) {
         guard UserDefaults.standard.bool(forKey: "player.animatedArtworkEnabled") else {
             animatedArtworkTask?.cancel()

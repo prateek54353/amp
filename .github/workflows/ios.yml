@@ -241,6 +241,7 @@ jobs:
   push:
     branches:
     - without-animated-art
+    - 'personal-build/**'
     paths:
     - Amp/**
     - AmpPlayerWidget/**

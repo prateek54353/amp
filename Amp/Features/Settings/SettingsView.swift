@@ -35,6 +35,8 @@ struct SettingsView: View {
     @State private var query = ""
     @FocusState private var searchFocused: Bool
     @Environment(LibraryStore.self) private var library: LibraryStore?
+    @Environment(PlayerController.self) private var player: PlayerController
+    @AppStorage("player.animatedArtworkEnabled") private var animatedArtworkEnabled = false
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -94,7 +96,7 @@ struct SettingsView: View {
         .init(title: "Playback & transitions", subtitle: "Queue continuation and song transitions", icon: "play.circle", page: .playback, keywords: "crossfade fade shuffle repeat queue sleep mezcla fundido cola reproducción"),
         .init(title: "Sound & output", subtitle: "Headphones, bit-perfect playback and equalizer", icon: "headphones", page: .audio, keywords: "DAC EQ equalizer bit perfect headphones auriculares ecualizador sonido salida"),
         .init(title: "Library & files", subtitle: "Music folder, scanning, tags and artwork", icon: "folder.fill", page: .library, keywords: "import files wifi scan alphabet haptics categories biblioteca archivos importar carpetas ordenar categorías háptica"),
-        .init(title: "Now Playing", subtitle: "Artwork, action buttons, waveform and visualizer", icon: "waveform", page: .player, keywords: "artwork cover waveform buttons gradient blur fondo carátula botones forma de onda"),
+        .init(title: "Now Playing", subtitle: "Artwork, action buttons, waveform and visualizer", icon: "waveform", page: .player, keywords: "artwork cover animated motion video waveform buttons gradient blur fondo carátula animado movimiento video botones forma de onda"),
         .init(title: "Appearance & accessibility", subtitle: "Theme, system font, bold text and transparency", icon: "paintpalette.fill", page: .appearance, keywords: "SF Pro font bold rounded serif monospaced glass theme dark light blue accent color fuente negrita redondeada cristal tema oscuro claro azul acento"),
         .init(title: "App icon", subtitle: "Choose an alternate Home Screen icon", icon: "app.badge", page: .appIcon, keywords: "app icon alternate home screen icono aplicacion cambiar inicio prism hifi retro metal titanium space black midnight crimson alpine imac g3 bondi tangerine grape strawberry graphite"),
         .init(title: "Widgets & system controls", subtitle: "Widget styles, playback controls and diagnostics", icon: "rectangle.on.rectangle", page: .widgets, keywords: "widget lock screen control center shortcuts controles pantalla bloqueo atajos"),
@@ -119,6 +121,20 @@ struct SettingsView: View {
             }
             SettingsGroup(L("Your amp")) {
                 SettingsLink(L("Now Playing"), subtitle: L("Artwork, action buttons, waveform and visualizer"), icon: "waveform", page: .player)
+                Divider().padding(.leading, 72)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Toggle(L("Animated artwork"), isOn: $animatedArtworkEnabled)
+                        .font(.body.weight(.medium))
+                        .accessibilityIdentifier("animatedArtworkToggle")
+                        .onChange(of: animatedArtworkEnabled) { _, enabled in
+                            player.setAnimatedArtworkEnabled(enabled)
+                        }
+                    Text(L("Show matching Apple Music animated covers in the player and on supported Lock Screens. Artwork lookup sends the song title, artist and album to the artwork service."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Spacing.lg)
                 Divider().padding(.leading, 72)
                 SettingsLink(L("Appearance & accessibility"), subtitle: (settings.customTheme?.name ?? L(settings.theme.label)) + (settings.accent == .blue ? " · " + L(settings.accent.label) : "") + " · " + L(settings.typeface.label) + (settings.boldText ? " · " + L("Bold text") : ""), icon: "paintpalette.fill", page: .appearance)
                 Divider().padding(.leading, 72)
