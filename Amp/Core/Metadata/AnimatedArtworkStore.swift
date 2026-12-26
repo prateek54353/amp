@@ -133,7 +133,7 @@ final class AnimatedArtworkStore {
     ) async -> URL? {
         let identity = "\(artworkID)|\(streamURL.absoluteString)|\(aspectRatio)"
         if let existing = assetTasks[identity] { return await existing.value }
-        let task = Task { @MainActor [weak self] in
+        let task = Task<URL?, Never> { @MainActor [weak self] in
             guard let self else { return nil }
             return await self.prepareLocalVideoFile(
                 for: streamURL,
