@@ -40,7 +40,7 @@ final class AnimatedArtworkStore {
     @ObservationIgnored private var assetTasks: [String: Task<URL?, Never>] = [:]
 
     init() {
-        assetDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        assetDirectory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("AnimatedArtwork", isDirectory: true)
         if let data = UserDefaults.standard.data(forKey: cacheKey),
            let decoded = try? JSONDecoder().decode([String: CacheEntry].self, from: data) {
@@ -218,6 +218,7 @@ final class AnimatedArtworkStore {
             }
             try? FileManager.default.removeItem(at: outputURL)
             try FileManager.default.moveItem(at: temporaryURL, to: outputURL)
+            try? FileManager.default.removeItem(at: packageURL)
             return outputURL
         } catch {
             return nil
