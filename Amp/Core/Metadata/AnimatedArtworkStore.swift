@@ -37,6 +37,7 @@ final class AnimatedArtworkStore {
     private let cacheLifetime: TimeInterval = 60 * 60 * 24 * 30
     private let assetDirectory: URL
     private var entries: [String: CacheEntry]
+    @ObservationIgnored private var assetTasks: [String: Task<URL?, Never>] = [:]
 
     init() {
         assetDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
@@ -130,6 +131,29 @@ final class AnimatedArtworkStore {
         artworkID: String,
         aspectRatio: CGFloat
     ) async -> URL? {
+        let identity = "\(artworkID)|\(streamURL.absoluteString)|\(aspectRatio)"
+        if let existing = assetTasks[identity] { return await existing.value }
+        let task = Task { @MainActor [weak self] in
+            guard let self else { return nil }
+            return await self.prepareLocalVideoFile(
+                for: streamURL,
+                artworkID: artworkID,
+                aspectRatio: aspectRatio,
+                identity: identity
+            )
+        }
+        assetTasks[identity] = task
+        let result = await task.value
+        assetTasks[identity] = nil
+        return result
+    }
+
+    private func prepareLocalVideoFile(
+        for streamURL: URL,
+        artworkID: String,
+        aspectRatio: CGFloat,
+        identity: String
+    ) async -> URL? {
         do {
             try FileManager.default.createDirectory(at: assetDirectory, withIntermediateDirectories: true)
             var directoryValues = URLResourceValues()
@@ -140,7 +164,6 @@ final class AnimatedArtworkStore {
             return nil
         }
 
-        let identity = "\(artworkID)|\(streamURL.absoluteString)|\(aspectRatio)"
         let digest = SHA256.hash(data: Data(identity.utf8))
             .map { String(format: "%02x", $0) }.joined()
         let outputURL = assetDirectory.appendingPathComponent("\(digest).mp4")
