@@ -1342,11 +1342,16 @@ final class PlayerController {
             let artworkID = animatedArtwork.id + "|square"
             info[MPNowPlayingInfoProperty1x1AnimatedArtwork] = MPMediaItemAnimatedArtwork(
                 artworkID: artworkID,
-                previewImageRequestHandler: { _ in
-                    await store.previewImage(for: streamURL)
+                previewImageRequestHandler: { requestedSize in
+                    await store.previewImage(
+                        for: streamURL,
+                        artworkID: artworkID,
+                        aspectRatio: 1,
+                        requestedSize: requestedSize
+                    )
                 },
                 videoAssetFileURLRequestHandler: { _ in
-                    await store.localVideoFile(for: streamURL, artworkID: artworkID)
+                    await store.localVideoFile(for: streamURL, artworkID: artworkID, aspectRatio: 1)
                 }
             )
         }
@@ -1356,11 +1361,16 @@ final class PlayerController {
             let artworkID = animatedArtwork.id + "|tall"
             info[MPNowPlayingInfoProperty3x4AnimatedArtwork] = MPMediaItemAnimatedArtwork(
                 artworkID: artworkID,
-                previewImageRequestHandler: { _ in
-                    await store.previewImage(for: streamURL)
+                previewImageRequestHandler: { requestedSize in
+                    await store.previewImage(
+                        for: streamURL,
+                        artworkID: artworkID,
+                        aspectRatio: 0.75,
+                        requestedSize: requestedSize
+                    )
                 },
                 videoAssetFileURLRequestHandler: { _ in
-                    await store.localVideoFile(for: streamURL, artworkID: artworkID)
+                    await store.localVideoFile(for: streamURL, artworkID: artworkID, aspectRatio: 0.75)
                 }
             )
         }
